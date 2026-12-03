@@ -1,0 +1,24 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 40px;
+}
+
+input {
+    padding: 6px;
+}
+
+button {
+    padding: 8px 15px;
+}
+
+a {
+    margin-right: 10px;
+}
+
+.errorlist {
+    color: red;
+}
+
+input[aria-invalid="true"] {
+    border: 2px solid red;
+}

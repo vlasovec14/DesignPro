@@ -1,13 +1,20 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <title>Design.pro</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
 </head>
 <body>
     <h1>Design.pro</h1>
     <p>Студия дизайна интерьеров</p>
 
-    <a href="{% url 'register' %}">Регистрация</a>
+    {% if user.is_authenticated %}
+        <a href="{% url 'profile' %}">Личный кабинет</a>
+    {% else %}
+        <a href="{% url 'login' %}">Вход</a>
+        <a href="{% url 'register' %}">Регистрация</a>
+    {% endif %}
 </body>
 </html>

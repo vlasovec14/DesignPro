@@ -22,7 +22,9 @@ class RegisterForm(UserCreationForm):
     )
 
     email = forms.EmailField(label='Email')
-    consent = forms.BooleanField(label='Согласие на обработку персональных данных')
+    consent = forms.BooleanField(
+        label='Согласие на обработку персональных данных'
+    )
 
     class Meta:
         model = User
