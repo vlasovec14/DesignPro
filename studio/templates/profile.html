@@ -8,14 +8,45 @@
 </head>
 <body>
     <h1>Личный кабинет</h1>
+    <p>Здравствуйте, {{ user.first_name|default:user.username }}</p>
 
-    <p>Здравствуйте, {{ user.first_name }}</p>
+    <nav>
+        <a href="{% url 'index' %}">Главная</a>
+        <a href="{% url 'create_application' %}">Создать заявку</a>
+        {% if user.is_staff %}
+            <a href="{% url 'admin_panel' %}">Панель администратора</a>
+        {% endif %}
+        <form method="post" action="{% url 'logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit">Выход</button>
+        </form>
+    </nav>
 
-    <a href="{% url 'index' %}">Главная</a>
-
-    <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">Выход</button>
+    <h2>Мои заявки</h2>
+    <form method="get">
+        <label for="status">Фильтр по статусу:</label>
+        <select name="status" id="status">
+            <option value="">Все</option>
+            {% for code, label in status_choices %}
+                <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Применить</button>
     </form>
+
+    {% for app in applications %}
+        <div>
+            <p>{{ app.created_at|date:"d.m.Y H:i" }}</p>
+            <h3>{{ app.title }}</h3>
+            <p>{{ app.description }}</p>
+            <p>Категория: {{ app.category.name }}</p>
+            <p>Статус: {{ app.get_status_display }}</p>
+            {% if app.status == 'new' %}
+                <a href="{% url 'delete_application' app.pk %}">Удалить заявку</a>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Заявок нет.</p>
+    {% endfor %}
 </body>
 </html>

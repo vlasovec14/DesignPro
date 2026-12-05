@@ -8,13 +8,40 @@
 </head>
 <body>
     <h1>Design.pro</h1>
-    <p>Студия дизайна интерьеров</p>
 
-    {% if user.is_authenticated %}
-        <a href="{% url 'profile' %}">Личный кабинет</a>
-    {% else %}
-        <a href="{% url 'login' %}">Вход</a>
-        <a href="{% url 'register' %}">Регистрация</a>
-    {% endif %}
+    <nav>
+        {% if user.is_authenticated %}
+            <a href="{% url 'profile' %}">Личный кабинет</a>
+            {% if user.is_staff %}
+                <a href="{% url 'admin_panel' %}">Панель администратора</a>
+                <a href="/superadmin/">Superadmin</a>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit">Выход</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">Вход</a>
+            <a href="{% url 'register' %}">Регистрация</a>
+        {% endif %}
+    </nav>
+
+    <p>Заявок в работе: <strong>{{ in_progress_count }}</strong></p>
+
+    <h2>Выполненные проекты</h2>
+    {% for app in completed_apps %}
+        <div>
+            <p>{{ app.created_at|date:"d.m.Y H:i" }}</p>
+            <h3>{{ app.title }}</h3>
+            <p>Категория: {{ app.category.name }}</p>
+            {% if app.design_image %}
+                <img src="{{ app.design_image.url }}" alt="{{ app.title }}" width="250">
+            {% elif app.photo %}
+                <img src="{{ app.photo.url }}" alt="{{ app.title }}" width="250">
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Выполненных заявок пока нет.</p>
+    {% endfor %}
 </body>
 </html>

@@ -5,13 +5,50 @@
     <meta charset="UTF-8">
     <title>Регистрация</title>
     <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <style>
+        .field-block {
+            margin-bottom: 12px;
+        }
+        .field-error input,
+        .field-error label {
+            border-color: #c62828;
+            color: #c62828;
+        }
+        .error-list {
+            color: #c62828;
+            font-size: 0.9em;
+            margin-top: 4px;
+        }
+    </style>
 </head>
 <body>
     <h1>Регистрация</h1>
 
-    <form method="post">
+    <form method="post" novalidate>
         {% csrf_token %}
-        {{ form.as_p }}
+
+        {% if form.non_field_errors %}
+            <div class="error-list">
+                {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="field-block {% if field.errors %}field-error{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="error-list">
+                        {% for error in field.errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
         <button type="submit">Зарегистрироваться</button>
     </form>
 
