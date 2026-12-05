@@ -1,0 +1,19 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Удаление заявки</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body>
+    <h1>Подтверждение удаления</h1>
+    <p>Вы действительно хотите удалить заявку «{{ application.title }}»?</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Подтвердить удаление</button>
+        <a href="{% url 'profile' %}">Отмена</a>
+    </form>
+</body>
+</html>

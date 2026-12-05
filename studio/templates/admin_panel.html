@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Панель администратора</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body>
+    <h1>Панель администратора</h1>
+    <nav>
+        <a href="{% url 'index' %}">Главная</a>
+        <a href="{% url 'profile' %}">Личный кабинет</a>
+        <a href="/superadmin/">Superadmin</a>
+    </nav>
+
+    <h2>Категории заявок</h2>
+    <form method="post" action="{% url 'add_category' %}">
+        {% csrf_token %}
+        {{ category_form.as_p }}
+        <button type="submit">Добавить категорию</button>
+    </form>
+
+    <ul>
+        {% for cat in categories %}
+            <li>
+                {{ cat.name }}
+                <form method="post" action="{% url 'delete_category' cat.pk %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit">Удалить</button>
+                </form>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <h2>Все заявки</h2>
+    {% for app in applications %}
+        <div>
+            <p>{{ app.created_at|date:"d.m.Y H:i" }} | Пользователь: {{ app.user.username }}</p>
+            <h3>{{ app.title }}</h3>
+            <p>{{ app.description }}</p>
+            <p>Категория: {{ app.category.name }} | Статус: {{ app.get_status_display }}</p>
+            {% if app.status == 'new' %}
+                <a href="{% url 'status_in_progress' app.pk %}">Принято в работу</a> |
+                <a href="{% url 'status_completed' app.pk %}">Выполнено</a>
+            {% endif %}
+        </div>
+    {% endfor %}
+</body>
+</html>
