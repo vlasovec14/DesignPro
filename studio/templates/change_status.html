@@ -1,0 +1,21 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Смена статуса</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <style>.errorlist { color: #c62828; }</style>
+</head>
+<body>
+    <h1>Сменить статус заявки «{{ application.title }}» на «{{ target_status }}»</h1>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Сохранить</button>
+    </form>
+
+    <a href="{% url 'admin_panel' %}">Назад</a>
+</body>
+</html>
