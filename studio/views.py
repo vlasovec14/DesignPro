@@ -144,14 +144,24 @@ def change_status_completed(request, pk):
     })
 
 
-@user_passes_test(is_admin)
+@login_required
 def add_category(request):
-    if request.method == 'POST':
-        form = CategoryForm(request.POST)
-        if form.is_valid():
-            form.save()
-    return redirect('admin_panel')
+    if not request.user.is_staff:
+        return redirect('profile')
 
+    if request.method == 'POST':
+        category_form = CategoryForm(request.POST)
+        if category_form.is_valid():
+            category_form.save()
+            return redirect('admin_panel')
+    else:
+        category_form = CategoryForm()
+
+    return render(request, 'admin_panel.html', {
+        'category_form': category_form,
+        'categories': Category.objects.all(),
+        'applications': Application.objects.all().order_by('-created_at'),
+    })
 
 @user_passes_test(is_admin)
 def delete_category(request, pk):

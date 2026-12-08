@@ -103,6 +103,20 @@ class CategoryForm(forms.ModelForm):
         fields = ['name']
         labels = {'name': 'Название категории'}
 
+    def clean_name(self):
+        name = self.cleaned_data.get('name', '').strip()
+        if not name:
+            raise forms.ValidationError('Введите название категории.')
+
+        qs = Category.objects.filter(name__iexact=name)
+        if self.instance and self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+
+        if qs.exists():
+            raise forms.ValidationError('Категория с таким названием уже существует.')
+
+        return name
+
 
 class StatusInProgressForm(forms.ModelForm):
     comment = forms.CharField(
