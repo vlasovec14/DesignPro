@@ -14,7 +14,6 @@
             <a href="{% url 'profile' %}">Личный кабинет</a>
             {% if user.is_staff %}
                 <a href="{% url 'admin_panel' %}">Панель администратора</a>
-                <a href="/superadmin/">Superadmin</a>
             {% endif %}
             <form method="post" action="{% url 'logout' %}" style="display:inline;">
                 {% csrf_token %}
