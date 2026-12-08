@@ -11,7 +11,6 @@
     <nav>
         <a href="{% url 'index' %}">Главная</a>
         <a href="{% url 'profile' %}">Личный кабинет</a>
-        <a href="/superadmin/">Superadmin</a>
     </nav>
 
     <h2>Категории заявок</h2>
@@ -40,9 +39,22 @@
             <h3>{{ app.title }}</h3>
             <p>{{ app.description }}</p>
             <p>Категория: {{ app.category.name }} | Статус: {{ app.get_status_display }}</p>
+
+            {% if app.photo %}
+                <p>Фото помещения / план:</p>
+                <img src="{{ app.photo.url }}" alt="{{ app.title }}" style="max-width: 300px; height: auto;">
+            {% endif %}
+
+            {% if app.design_image %}
+                <p>Готовый дизайн:</p>
+                <img src="{{ app.design_image.url }}" alt="Дизайн {{ app.title }}" style="max-width: 300px; height: auto;">
+            {% endif %}
+
             {% if app.status == 'new' %}
-                <a href="{% url 'status_in_progress' app.pk %}">Принято в работу</a> |
-                <a href="{% url 'status_completed' app.pk %}">Выполнено</a>
+                <div style="margin-top: 10px;">
+                    <a href="{% url 'status_in_progress' app.pk %}">Принято в работу</a> |
+                    <a href="{% url 'status_completed' app.pk %}">Выполнено</a>
+                </div>
             {% endif %}
         </div>
     {% endfor %}

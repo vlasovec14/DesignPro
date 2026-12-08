@@ -38,6 +38,27 @@ class RegisterForm(UserCreationForm):
             raise forms.ValidationError('Такой логин уже занят.')
         return username
 
+    def clean_full_name(self):
+        full_name = self.cleaned_data.get('full_name', '').strip()
+        if not full_name:
+            raise forms.ValidationError('Введите ФИО.')
+
+        if not re.fullmatch(r'[А-ЯЁа-яё\- ]+', full_name):
+            raise forms.ValidationError('ФИО может содержать только кириллические буквы, дефис и пробелы.')
+
+        parts = [p for p in full_name.split() if re.search(r'[А-ЯЁа-яё]', p)]
+        if len(parts) < 2:
+            raise forms.ValidationError('Введите фамилию и имя (и отчество, если требуется).')
+
+        return full_name
+
+    def clean_username(self):
+        username = self.cleaned_data.get('username', '').strip()
+        if not re.fullmatch(r'[A-Za-z-]+', username):
+            raise forms.ValidationError('Логин может содержать только латинские буквы и дефис.')
+        if User.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError('Такой логин уже занят.')
+        return username
     def save(self, commit=True):
         user = super().save(commit=False)
         full_name = self.cleaned_data['full_name'].strip()

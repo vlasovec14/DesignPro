@@ -10,9 +10,11 @@
     <h1>Личный кабинет</h1>
     <p>Здравствуйте, {{ user.first_name|default:user.username }}</p>
 
-    <nav>
+ <nav>
         <a href="{% url 'index' %}">Главная</a>
-        <a href="{% url 'create_application' %}">Создать заявку</a>
+        {% if not user.is_staff %}
+            <a href="{% url 'create_application' %}">Создать заявку</a>
+        {% endif %}
         {% if user.is_staff %}
             <a href="{% url 'admin_panel' %}">Панель администратора</a>
         {% endif %}
@@ -41,6 +43,17 @@
             <p>{{ app.description }}</p>
             <p>Категория: {{ app.category.name }}</p>
             <p>Статус: {{ app.get_status_display }}</p>
+
+            {% if app.photo %}
+                <p>Фото заявки:</p>
+                <img src="{{ app.photo.url }}" alt="{{ app.title }}" style="max-width: 300px; height: auto;">
+            {% endif %}
+
+            {% if app.design_image %}
+                <p>Изображение дизайна:</p>
+                <img src="{{ app.design_image.url }}" alt="Дизайн {{ app.title }}" style="max-width: 300px; height: auto;">
+            {% endif %}
+
             {% if app.status == 'new' %}
                 <a href="{% url 'delete_application' app.pk %}">Удалить заявку</a>
             {% endif %}
